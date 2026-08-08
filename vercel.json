@@ -10,6 +10,7 @@
           "admin.html",
           "style.css",
           "scripts.js",
+          "logo.svg",
           "logo.png",
           ".env.example"
         ]
@@ -19,6 +20,7 @@
   "routes": [
     { "src": "/style.css", "dest": "/server.js" },
     { "src": "/scripts.js", "dest": "/server.js" },
+    { "src": "/logo.svg", "dest": "/server.js" },
     { "src": "/logo.png", "dest": "/server.js" },
     { "src": "/admin.html", "dest": "/server.js" },
     { "src": "/(.*)", "dest": "/server.js" }
