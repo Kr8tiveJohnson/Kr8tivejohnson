@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kr8tive Admin — Portfolio CMS</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060a12;
+      --surface: #0d1520;
+      --surface2: #111d2e;
+      --border: rgba(0, 123, 255, 0.15);
+      --border-hover: rgba(0, 123, 255, 0.4);
+      --blue: #007bff;
+      --blue-dim: rgba(0, 123, 255, 0.12);
+      --red: #e63946;
+      --red-dim: rgba(230, 57, 70, 0.12);
+      --green: #22c55e;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --subtle: #94a3b8;
+      --font: 'Space Grotesk', sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--blue);
+      border-radius: 3px;
+    }
+
+    /* ── LOCK SCREEN ── */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    #lock-screen.hidden {
+      display: none;
+    }
+
+    .lock-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1.5rem;
+      padding: 3rem 2.5rem;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    .lock-logo {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, var(--blue), #00d4ff);
+      border-radius: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .lock-box h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .lock-box p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    .lock-input {
+      width: 100%;
+      padding: 0.875rem 1.25rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 0.625rem;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 1rem;
+      text-align: center;
+      letter-spacing: 0.3em;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 1rem;
+    }
+
+    .lock-input:focus {
+      border-color: var(--blue);
+    }
+
+    .lock-btn {
+      width: 100%;
+      padding: 0.875rem;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 0.625rem;
+      font-family: var(--font);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .lock-btn:hover {
+      background: #005fd4;
+    }
+
+    .lock-error {
+      font-size: 0.8rem;
+      color: var(--red);
+      margin-top: 0.75rem;
+      display: none;
+    }
+
+    /* ── LAYOUT ── */
+    #app {
+      display: none;
+      min-height: 100vh;
+    }
+
+    #app.visible {
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      min-height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .sidebar-logo {
+      padding: 1.5rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .sidebar-logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--blue), #00d4ff);
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .sidebar-logo-text {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .sidebar-logo-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    nav {
+      padding: 1rem 0;
+      flex: 1;
+    }
+
+    .nav-section {
+      padding: 0.25rem 1.25rem 0.5rem;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.625rem 1.25rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--subtle);
+      cursor: pointer;
+      transition: all 0.18s;
+      border-left: 2px solid transparent;
+      user-select: none;
+    }
+
+    .nav-item:hover {
+      color: var(--text);
+      background: var(--blue-dim);
+    }
+
+    .nav-item.active {
+      color: var(--blue);
+      border-left-color: var(--blue);
+      background: var(--blue-dim);
+    }
+
+    .nav-item .icon {
+      font-size: 1rem;
+      width: 20px;
+      text-align: center;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: var(--blue-dim);
+      color: var(--blue);
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+    }
+
+    .sidebar-footer {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--red);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.5rem 0;
+      transition: opacity 0.2s;
+    }
+
+    .logout-btn:hover {
+      opacity: 0.7;
+    }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(6, 10, 18, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .save-all-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1.25rem;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 0.5rem;
+      font-family: var(--font);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .save-all-btn:hover {
+      background: #005fd4;
+      transform: translateY(-1px);
+    }
+
+    .export-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1.25rem;
+      background: transparent;
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 0.5rem;
+      font-family: var(--font);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .export-btn:hover {
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    /* Panels */
+    .panel {
+      display: none;
+      padding: 2rem;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    /* Form elements */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-row.single {
+      grid-template-columns: 1fr;
+    }
+
+    .form-row.triple {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+    }
+
+    .field label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--subtle);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.625rem 0.875rem;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus {
+      border-color: var(--blue);
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .field select option {
+      background: var(--surface);
+    }
+
+    /* Service items */
+    .service-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 0.875rem;
+      padding: 1.25rem;
+      margin-bottom: 0.875rem;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+
+    .service-item:hover {
+      border-color: var(--border-hover);
+    }
+
+    .service-item-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .service-item-title {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .emoji-pick {
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .drag-handle {
+      cursor: grab;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 0.375rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-size: 0.8rem;
+    }
+
+    .btn-icon:hover {
+      color: var(--text);
+      border-color: var(--border-hover);
+    }
+
+    .btn-icon.delete:hover {
+      color: var(--red);
+      border-color: rgba(230, 57, 70, 0.4);
+    }
+
+    .btn-icon.toggle-collapse {
+      font-size: 0.7rem;
+    }
+
+    /* Project items */
+    .project-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 0.875rem;
+      overflow: hidden;
+      margin-bottom: 0.875rem;
+      transition: border-color 0.2s;
+    }
+
+    .project-item:hover {
+      border-color: var(--border-hover);
+    }
+
+    .project-thumb {
+      width: 80px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 0.375rem;
+      flex-shrink: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .project-item-inner {
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .project-item-body {
+      flex: 1;
+    }
+
+    .project-item-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+    }
+
+    .project-item-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Collapsible */
+    .collapsible-body {
+      display: none;
+      margin-top: 1rem;
+    }
+
+    .collapsible-body.open {
+      display: block;
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.625rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .tag-blue {
+      background: var(--blue-dim);
+      color: var(--blue);
+    }
+
+    .tag-red {
+      background: var(--red-dim);
+      color: var(--red);
+    }
+
+    .tag-green {
+      background: rgba(34, 197, 94, 0.1);
+      color: var(--green);
+    }
+
+    .tag-yellow {
+      background: rgba(245, 158, 11, 0.1);
+      color: #f59e0b;
+    }
+
+    /* Add button */
+    .add-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.75rem;
+      background: transparent;
+      border: 1px dashed rgba(0, 123, 255, 0.3);
+      border-radius: 0.875rem;
+      color: var(--blue);
+      font-family: var(--font);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 0.5rem;
+    }
+
+    .add-btn:hover {
+      background: var(--blue-dim);
+      border-color: var(--blue);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.875rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--text);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      transform: translateY(120%);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 9998;
+    }
+
+    #toast.show {
+      transform: translateY(0);
+    }
+
+    #toast.success {
+      border-color: rgba(34, 197, 94, 0.3);
+    }
+
+    #toast.success .toast-dot {
+      background: var(--green);
+    }
+
+    #toast.error {
+      border-color: rgba(230, 57, 70, 0.3);
+    }
+
+    #toast.error .toast-dot {
+      background: var(--red);
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.25rem;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .stat-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Hero editor */
+    .availability-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .toggle-switch {
+      width: 40px;
+      height: 22px;
+      background: var(--muted);
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch.on {
+      background: var(--green);
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 16px;
+      height: 16px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+
+    .toggle-switch.on::after {
+      transform: translateX(18px);
+    }
+
+    /* Color picker preview */
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .color-swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Testimonial item */
+    .testimonial-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 0.875rem;
+      padding: 1.25rem;
+      margin-bottom: 0.875rem;
+      transition: border-color 0.2s;
+    }
+
+    .testimonial-item:hover {
+      border-color: var(--border-hover);
+    }
+
+    .stars {
+      color: #f59e0b;
+      font-size: 1rem;
+      letter-spacing: 0.1em;
+    }
+
+    /* Export code */
+    .code-output {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 0.875rem;
+      padding: 1rem 1.25rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: #94a3b8;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 300px;
+      overflow-y: auto;
+      line-height: 1.7;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 200px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .form-row.triple {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .sidebar {
+        display: none;
+      }
+
+      .topbar {
+        padding: 1rem;
+      }
+
+      .panel {
+        padding: 1rem;
+      }
+    }
+
+    /* Section divider */
+    .section-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1.5rem 0;
+    }
+
+    .section-heading {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    /* Image URL preview */
+    .img-preview-wrap {
+      position: relative;
+    }
+
+    .img-preview-thumb {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 0.5rem;
+      margin-top: 0.5rem;
+      border: 1px solid var(--border);
+      display: none;
+      background: var(--bg);
+    }
+
+    .img-preview-thumb.loaded {
+      display: block;
+    }
+
+    /* Skill bar editor */
+    .skill-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.875rem;
+    }
+
+    .skill-edit-name {
+      flex: 1;
+    }
+
+    .skill-edit-pct {
+      width: 70px;
+      text-align: center;
+    }
+
+    .skill-edit-range {
+      flex: 1;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      background: var(--blue);
+      border-radius: 50%;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ── LOCK SCREEN ── -->
+  <div id="lock-screen">
+    <div class="lock-box">
+      <div class="lock-logo">🔐</div>
+      <h1>Admin Access</h1>
+      <p>Enter your password to manage<br />the Kr8tive Johnson portfolio</p>
+      <input type="password" class="lock-input" id="pwd-input" placeholder="••••••••" maxlength="20" />
+      <button class="lock-btn" onclick="tryLogin()">Enter Dashboard</button>
+      <div class="lock-error" id="lock-error">Incorrect password. Try again.</div>
+      <div style="margin-top:1.5rem; font-size:0.72rem; color:var(--muted);">Default password: <code
+          style="color:var(--blue);font-family:var(--mono);">kr8tive2024</code></div>
+    </div>
+  </div>
+
+  <!-- ── APP ── -->
+  <div id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">K</div>
+        <div>
+          <div class="sidebar-logo-text">Kr8tive Admin</div>
+          <div class="sidebar-logo-sub">Portfolio CMS</div>
+        </div>
+      </div>
+      <nav>
+        <div class="nav-section">Overview</div>
+        <div class="nav-item active" onclick="showPanel('dashboard')">
+          <span class="icon">📊</span> Dashboard
+        </div>
+
+        <div class="nav-section" style="margin-top:0.75rem;">Content</div>
+        <div class="nav-item" onclick="showPanel('hero')">
+          <span class="icon">🏠</span> Hero Section
+        </div>
+        <div class="nav-item" onclick="showPanel('services')">
+          <span class="icon">⚡</span> Services
+          <span class="nav-badge" id="services-count">6</span>
+        </div>
+        <div class="nav-item" onclick="showPanel('projects')">
+          <span class="icon">🖼️</span> Projects
+          <span class="nav-badge" id="projects-count">14</span>
+        </div>
+        <div class="nav-item" onclick="showPanel('skills')">
+          <span class="icon">📈</span> Skills
+        </div>
+        <div class="nav-item" onclick="showPanel('testimonials')">
+          <span class="icon">💬</span> Testimonials
+          <span class="nav-badge" id="testimonials-count">3</span>
+        </div>
+        <div class="nav-item" onclick="showPanel('experience')">
+          <span class="icon">💼</span> Experience
+          <span class="nav-badge" id="experience-count">6</span>
+        </div>
+        <div class="nav-item" onclick="showPanel('contact')">
+          <span class="icon">📧</span> Contact Info
+        </div>
+
+        <div class="nav-section" style="margin-top:0.75rem;">Subscribers & Leads</div>
+        <div class="nav-item" onclick="showPanel('subscribers')">
+          <span class="icon">📬</span> Subscribers
+          <span class="nav-badge" id="subscribers-count">0</span>
+        </div>
+        <div class="nav-item" onclick="showPanel('messages')">
+          <span class="icon">📩</span> Form Messages
+          <span class="nav-badge" id="messages-count">0</span>
+        </div>
+
+        <div class="nav-section" style="margin-top:0.75rem;">Export</div>
+        <div class="nav-item" onclick="showPanel('export')">
+          <span class="icon">📤</span> Generate HTML
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="logout-btn" onclick="logout()">
+          <span>⏏</span> Log Out
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main">
+      <div class="topbar">
+        <div class="topbar-title" id="panel-title">Dashboard</div>
+        <div class="topbar-right">
+          <button class="export-btn" onclick="showPanel('export')">📤 Export HTML</button>
+          <button class="save-all-btn" onclick="saveAll()">💾 Save All</button>
+        </div>
+      </div>
+
+      <!-- ── DASHBOARD ── -->
+      <div class="panel active" id="panel-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">⚡</div>
+            <div class="stat-value" id="stat-services">6</div>
+            <div class="stat-label">Services Listed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🖼️</div>
+            <div class="stat-value" id="stat-projects">14</div>
+            <div class="stat-label">Portfolio Projects</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">💬</div>
+            <div class="stat-value" id="stat-testimonials">3</div>
+            <div class="stat-label">Testimonials</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📈</div>
+            <div class="stat-value" id="stat-skills">6</div>
+            <div class="stat-label">Skills Tracked</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Welcome, Kr8tive 👋</div>
+              <div class="card-sub">Portfolio CMS — All changes are saved locally and can be exported as HTML.</div>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:0.5rem;">
+            <div onclick="showPanel('services')"
+              style="cursor:pointer; flex:1; min-width:150px; background:var(--surface2); border:1px solid var(--border); border-radius:0.875rem; padding:1rem; transition:border-color 0.2s;"
+              onmouseover="this.style.borderColor='rgba(0,123,255,0.4)'"
+              onmouseout="this.style.borderColor='rgba(0,123,255,0.15)'">
+              <div style="font-size:1.5rem; margin-bottom:0.5rem;">⚡</div>
+              <div style="font-size:0.85rem; font-weight:600;">Edit Services</div>
+              <div style="font-size:0.72rem; color:var(--muted); margin-top:0.2rem;">Add, remove, or update service
+                cards</div>
+            </div>
+            <div onclick="showPanel('projects')"
+              style="cursor:pointer; flex:1; min-width:150px; background:var(--surface2); border:1px solid var(--border); border-radius:0.875rem; padding:1rem; transition:border-color 0.2s;"
+              onmouseover="this.style.borderColor='rgba(0,123,255,0.4)'"
+              onmouseout="this.style.borderColor='rgba(0,123,255,0.15)'">
+              <div style="font-size:1.5rem; margin-bottom:0.5rem;">🖼️</div>
+              <div style="font-size:0.85rem; font-weight:600;">Edit Projects</div>
+              <div style="font-size:0.72rem; color:var(--muted); margin-top:0.2rem;">Manage your portfolio gallery</div>
+            </div>
+            <div onclick="showPanel('hero')"
+              style="cursor:pointer; flex:1; min-width:150px; background:var(--surface2); border:1px solid var(--border); border-radius:0.875rem; padding:1rem; transition:border-color 0.2s;"
+              onmouseover="this.style.borderColor='rgba(0,123,255,0.4)'"
+              onmouseout="this.style.borderColor='rgba(0,123,255,0.15)'">
+              <div style="font-size:1.5rem; margin-bottom:0.5rem;">🏠</div>
+              <div style="font-size:0.85rem; font-weight:600;">Edit Hero</div>
+              <div style="font-size:0.72rem; color:var(--muted); margin-top:0.2rem;">Update your headline & bio</div>
+            </div>
+            <div onclick="showPanel('export')"
+              style="cursor:pointer; flex:1; min-width:150px; background:var(--surface2); border:1px solid rgba(34,197,94,0.2); border-radius:0.875rem; padding:1rem; transition:border-color 0.2s;"
+              onmouseover="this.style.borderColor='rgba(34,197,94,0.5)'"
+              onmouseout="this.style.borderColor='rgba(34,197,94,0.2)'">
+              <div style="font-size:1.5rem; margin-bottom:0.5rem;">📤</div>
+              <div style="font-size:0.85rem; font-weight:600; color:var(--green);">Export HTML</div>
+              <div style="font-size:0.72rem; color:var(--muted); margin-top:0.2rem;">Download updated index.html</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── HERO ── -->
+      <div class="panel" id="panel-hero">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Hero Section</div>
+              <div class="card-sub">Update your name, tagline, bio, and availability status</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>Display Name</label>
+              <input type="text" id="hero-name" value="Kr8tive Johnson" />
+            </div>
+            <div class="field">
+              <label>Page Title (browser tab)</label>
+              <input type="text" id="hero-page-title" value="Kr8tive Johnson — Graphic Designer & Frontend Developer" />
+            </div>
+          </div>
+          <div class="form-row single">
+            <div class="field">
+              <label>Hero Tagline (H1)</label>
+              <input type="text" id="hero-tagline" value="Designing Bold Brands & Web3 Experiences" />
+            </div>
+          </div>
+          <div class="form-row single">
+            <div class="field">
+              <label>Hero Sub-text</label>
+              <textarea
+                id="hero-subtext">I craft compelling brand identities, decentralised application interfaces, and high-performance frontends for startups, creators, and Web3 protocols worldwide.</textarea>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>Years of Experience</label>
+              <input type="number" id="hero-yrs" value="5" min="1" max="30" />
+            </div>
+            <div class="field">
+              <label>CTA Button Text</label>
+              <input type="text" id="hero-cta" value="View My Work" />
+            </div>
+          </div>
+          <hr class="section-divider" />
+          <div class="section-heading">Availability</div>
+          <div style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
+            <div class="availability-toggle" onclick="toggleAvail()" id="avail-toggle">
+              <div class="toggle-switch on" id="avail-switch"></div>
+              <span id="avail-label" style="color:var(--green);">Available for Work</span>
+            </div>
+            <span style="font-size:0.78rem; color:var(--muted);">Shown as a badge in the hero image</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Hero Image</div>
+          </div>
+          <div class="form-row single">
+            <div class="field img-preview-wrap">
+              <label>Profile Image URL (Cloudinary or any CDN)</label>
+              <input type="url" id="hero-img-url"
+                value="https://res.cloudinary.com/dus5lztio/image/upload/q_auto/f_auto/v1772811728/profile_placeholder.jpg"
+                oninput="previewImg(this,'hero-img-preview')" />
+              <img id="hero-img-preview" class="img-preview-thumb" src="" alt="Preview"
+                onload="this.classList.add('loaded')" onerror="this.classList.remove('loaded')" />
+            </div>
+          </div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-top:0.25rem;">Tip: Use Cloudinary auto-format: <code
+              style="color:var(--blue); font-family:var(--mono);">q_auto/f_auto</code> in the URL for best performance.
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SERVICES ── -->
+      <div class="panel" id="panel-services">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Services</div>
+              <div class="card-sub">Edit, reorder, or add new service cards shown on your portfolio</div>
+            </div>
+            <button class="add-btn" style="width:auto; padding:0.5rem 1rem;" onclick="addService()">+ Add
+              Service</button>
+          </div>
+          <div id="services-list"></div>
+          <button class="add-btn" onclick="addService()">+ Add New Service</button>
+        </div>
+      </div>
+
+      <!-- ── PROJECTS ── -->
+      <div class="panel" id="panel-projects">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Portfolio Projects</div>
+              <div class="card-sub">Manage your gallery items — edit titles, images, categories and links</div>
+            </div>
+            <button class="add-btn" style="width:auto; padding:0.5rem 1rem;" onclick="addProject()">+ Add
+              Project</button>
+          </div>
+          <div id="projects-list"></div>
+          <button class="add-btn" onclick="addProject()">+ Add New Project</button>
+        </div>
+      </div>
+
+      <!-- ── SKILLS ── -->
+      <div class="panel" id="panel-skills">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Skills & Proficiency</div>
+              <div class="card-sub">Drag the slider to adjust skill levels shown on the portfolio</div>
+            </div>
+            <button class="add-btn" style="width:auto; padding:0.5rem 1rem;" onclick="addSkill()">+ Add Skill</button>
+          </div>
+          <div id="skills-list"></div>
+          <button class="add-btn" onclick="addSkill()">+ Add Skill</button>
+        </div>
+      </div>
+
+      <!-- ── TESTIMONIALS ── -->
+      <div class="panel" id="panel-testimonials">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Client Testimonials</div>
+              <div class="card-sub">Add or edit client reviews displayed on your portfolio</div>
+            </div>
+            <button class="add-btn" style="width:auto; padding:0.5rem 1rem;" onclick="addTestimonial()">+ Add
+              Review</button>
+          </div>
+          <div id="testimonials-list"></div>
+          <button class="add-btn" onclick="addTestimonial()">+ Add Review</button>
+        </div>
+      </div>
+
+      <!-- ── EXPERIENCE ── -->
+      <div class="panel" id="panel-experience">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Work Experience & Letters</div>
+              <div class="card-sub">Manage your work history, roles, dates, and organizations</div>
+            </div>
+            <button class="add-item-btn" onclick="addExperience()"><span>+</span> Add Experience</button>
+          </div>
+          <div id="experience-list"></div>
+        </div>
+      </div>
+
+      <!-- ── CONTACT ── -->
+      <div class="panel" id="panel-contact">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Contact Information</div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>Email Address</label>
+              <input type="email" id="contact-email" value="kr8tivejohnson@gmail.com" />
+            </div>
+            <div class="field">
+              <label>WhatsApp / Phone</label>
+              <input type="text" id="contact-phone" value="+2349115190832" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>Location Label</label>
+              <input type="text" id="contact-location" value="Remote - Worldwide" />
+            </div>
+            <div class="field">
+              <label>Formspree Action URL</label>
+              <input type="url" id="contact-formspree" value="https://formspree.io/f/YOUR_FORM_ID" />
+            </div>
+          </div>
+          <hr class="section-divider" />
+          <div class="section-heading">Social Links</div>
+          <div class="form-row">
+            <div class="field"><label>Twitter / X</label><input type="url" id="social-twitter"
+                value="https://x.com/Kr8tiveJ" /></div>
+            <div class="field"><label>GitHub</label><input type="url" id="social-github"
+                value="https://github.com/Kr8tiveJohnson" /></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Telegram</label><input type="url" id="social-telegram"
+                value="https://t.me/kr8tivejohnson" /></div>
+            <div class="field"><label>Pinterest</label><input type="url" id="social-pinterest"
+                value="https://pin.it/73kEWJt2F" /></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── EXPERIENCE ── -->
+      <div class="panel" id="panel-experience">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Work Experience</div>
+              <div class="card-sub">Edit your career history entries displayed on the CV and portfolio</div>
+            </div>
+            <button class="save-all-btn" onclick="addExperience()">+ Add Experience</button>
+          </div>
+          <div id="experience-list">
+            <p style="font-size:0.85rem; color:var(--muted);">Loading experience...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SUBSCRIBERS ── -->
+      <div class="panel" id="panel-subscribers">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Newsletter Subscribers</div>
+              <div class="card-sub">People who subscribed to your updates via the website</div>
+            </div>
+          </div>
+          <div id="subscribers-list-container">
+            <p style="font-size:0.85rem; color:var(--muted);">Loading subscribers...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MESSAGES ── -->
+      <div class="panel" id="panel-messages">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Contact Form Messages</div>
+              <div class="card-sub">Inquiries sent directly from your website contact form</div>
+            </div>
+          </div>
+          <div id="messages-list-container">
+            <p style="font-size:0.85rem; color:var(--muted);">Loading messages...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── EXPORT ── -->
+      <div class="panel" id="panel-export">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Generate Updated HTML</div>
+              <div class="card-sub">Export your changes as a snippet you can paste into your <code
+                  style="color:var(--blue); font-family:var(--mono);">index.html</code></div>
+            </div>
+          </div>
+          <p style="font-size:0.85rem; color:var(--muted); margin-bottom:1.5rem; line-height:1.7;">
+            Click a button below to generate the updated HTML block for that section. Copy it and replace the matching
+            section in your <code style="color:var(--blue);">index.html</code> file. You can also download the full
+            updated index.html.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.5rem;">
+            <button class="save-all-btn" onclick="exportSection('services')">📋 Copy Services HTML</button>
+            <button class="save-all-btn" onclick="exportSection('projects')">📋 Copy Projects HTML</button>
+            <button class="save-all-btn" style="background:var(--green);" onclick="downloadFullHTML()">⬇️ Download Full
+              index.html</button>
+          </div>
+          <div id="export-output" class="code-output" style="display:none;"></div>
+          <div style="margin-top:1rem; font-size:0.75rem; color:var(--muted);">
+            💡 <strong>How to use:</strong> Open your <code style="color:var(--blue);">index.html</code>, find the
+            section marked with the matching comment (e.g. <code
+              style="color:var(--blue);">&lt;!-- SERVICES --&gt;</code>), and replace it with the generated HTML.
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /app -->
+
+  <!-- Toast -->
+  <div id="toast">
+    <div class="toast-dot"></div><span id="toast-msg"></span>
+  </div>
+
+  <script>
+    // ─────────────────────────
+    //  AUTH
+    // ─────────────────────────
+    const ADMIN_PASS = 'kr8tive2024';
+
+    function tryLogin() {
+      const val = document.getElementById('pwd-input').value;
+      if (val === ADMIN_PASS) {
+        document.getElementById('lock-screen').classList.add('hidden');
+        document.getElementById('app').classList.add('visible');
+        initApp();
+      } else {
+        const err = document.getElementById('lock-error');
+        err.style.display = 'block';
+        document.getElementById('pwd-input').style.borderColor = 'var(--red)';
+        setTimeout(() => { err.style.display = 'none'; document.getElementById('pwd-input').style.borderColor = ''; }, 3000);
+      }
+    }
+
+    document.getElementById('pwd-input').addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(); });
+
+    function logout() {
+      document.getElementById('app').classList.remove('visible');
+      document.getElementById('lock-screen').classList.remove('hidden');
+      document.getElementById('pwd-input').value = '';
+    }
+
+    // ─────────────────────────
+    //  STATE
+    // ─────────────────────────
+    const DEFAULT_SERVICES = [
+      { id: 's1', icon: '🎨', title: 'Brand Identity', desc: 'Logo systems, color palettes, and visual languages that make your brand impossible to ignore — across every touchpoint.', accent: 'blue' },
+      { id: 's2', icon: '🔗', title: 'Web3 UI/UX Design', desc: 'NFT marketplaces, dApp dashboards, and DeFi interfaces — designed for clarity, trust, and conversion in the decentralised world.', accent: 'red' },
+      { id: 's3', icon: '💻', title: 'Frontend Development', desc: 'Pixel-perfect, responsive frontends in HTML, CSS, JavaScript, and React. Fast, accessible, and SEO-ready from day one.', accent: 'blue' },
+      { id: 's4', icon: '📱', title: 'Mobile-First Design', desc: 'Wireframes, prototypes, and UI kits crafted mobile-first, ensuring flawless experiences on every screen size.', accent: 'blue' },
+      { id: 's5', icon: '🖼️', title: 'NFT Art Direction', desc: 'Collection concepts, generative art systems, and marketplace-ready asset pipelines for NFT projects.', accent: 'red' },
+      { id: 's6', icon: '📈', title: 'Conversion Design', desc: 'Landing pages, sales funnels, and CRO-focused design that turns visitors into customers and clicks into revenue.', accent: 'blue' },
+    ];
+
+    const DEFAULT_PROJECTS = [
+      { id: 'p1', title: 'X Thread Design', desc: 'Thread Design for a FONTANA project', img: 'https://res.cloudinary.com/dus5lztio/image/upload/q_auto/f_auto/v1772811722/FONTANA_2_wdgvwm.jpg', category: 'Graphic Design', link: '' },
+      { id: 'p2', title: 'Logo Design', desc: 'Logo Design for Techxplore', img: 'https://res.cloudinary.com/dus5lztio/image/upload/v1774342682/WhatsApp_Image_2026-03-20_at_09.51.15_1_wlfyta.png', category: 'Graphic Design', link: '' },
+      { id: 'p3', title: 'Flyer Design', desc: 'Flyer designs', img: 'https://res.cloudinary.com/dus5lztio/image/upload/v1772811738/FLYERS_lxw9qp.jpg', category: 'Graphic Design', link: '' },
+      { id: 'p4', title: 'X Thread Design', desc: 'Thread Design for a FONTANA project', img: 'https://res.cloudinary.com/dus5lztio/image/upload/v1776732566/MICH_THREAD_FOR_FONTANA_m0gmv3.jpg', category: 'Graphic Design', link: '' },
+      { id: 'p5', title: 'X Thread Design', desc: 'Thread Design for a CINEFLICKSOTT project', img: 'https://res.cloudinary.com/dus5lztio/image/upload/v1776732565/CINEFLICKSOTT_THREAD_mshfv7.jpg', category: 'Graphic Design', link: '' },
+      { id: 'p6', title: 'X Thread Design', desc: 'Thread Design for LUMEFI project', img: 'https://res.cloudinary.com/dus5lztio/image/upload/v1776732564/LUMEFI_THREAD_cuy70o.jpg', category: 'Graphic Design', link: '' },
+      { id: 'p7', title: 'X Thread Design', desc: 'Thread Design for NOWA Project', img: 'https://res.cloudinary.com/dus5lztio/image/upload/v1776732564/NOWA_THREAD_DESIGN_g6q0ev.jpg', category: 'Graphic Design', link: '' },
+      { id: 'p8', title: 'Church Flyer Design', desc: 'Fellowship, Church and many more designs', img: 'https://res.cloudinary.com/dus5lztio/image/upload/v1776733618/b.day_bve2w4.jpg', category: 'Graphic Design', link: '' },
+      { id: 'p9', title: 'Cosmic DeFi Dashboard UI', desc: 'Analytics dashboard for a DeFi protocol', img: 'https://res.cloudinary.com/dus5lztio/image/upload/q_auto/f_auto/v1775475900/DEFI_eyy2si.png', category: 'web3', link: '' },
+      { id: 'p10', title: 'NFT Marketplace', desc: 'Full-featured NFT trading platform UI', img: 'https://res.cloudinary.com/dus5lztio/image/upload/q_auto/f_auto/v1775479113/nft_markertplace_web_dhddak.png', category: 'web3', link: '' },
+      { id: 'p11', title: 'NACOS TECHXPLORE | LASUED Landing Page', desc: 'High-conversion page with 40%+ CTR', img: 'https://res.cloudinary.com/dus5lztio/image/upload/q_auto/f_auto/v1775474526/techxplore_qcxhij.png', category: 'frontend', link: 'https://project-bag62.vercel.app/' },
+      { id: 'p12', title: 'Restaurant Website', desc: 'Identity system for a Small Chops Owner', img: 'https://res.cloudinary.com/dus5lztio/image/upload/q_auto/f_auto/v1775474526/dynamic_p7cbqm.png', category: 'frontend', link: 'https://dynamic-toppers.vercel.app/' },
+      { id: 'p13', title: 'Web3 Portfolio Template', desc: 'Portfolio for Web3 creators', img: 'https://res.cloudinary.com/dus5lztio/image/upload/q_auto/f_auto/v1775477856/web3_portfolio_pvbytk.png', category: 'frontend', link: '' },
+      { id: 'p14', title: 'X Thread Design', desc: 'Thread Design for a FONTANA project', img: 'https://res.cloudinary.com/dus5lztio/image/upload/v1776732563/FONTANA_THREAD_DESIGN_dh61vq.jpg', category: 'Graphic Design', link: '' },
+    ];
+
+    const DEFAULT_SKILLS = [
+      { id: 'sk1', name: 'UI/UX Design', pct: 95 },
+      { id: 'sk2', name: 'Brand Identity', pct: 92 },
+      { id: 'sk3', name: 'Web3 Design', pct: 94 },
+      { id: 'sk4', name: 'Frontend Dev (HTML/CSS/JS)', pct: 96 },
+      { id: 'sk5', name: 'CorelDraw/Photoshop/Figma', pct: 96 },
+      { id: 'sk6', name: 'React / Tailwind CSS', pct: 82 },
+    ];
+
+    const DEFAULT_TESTIMONIALS = [
+      { id: 't1', author: 'NACOS LASUED', role: 'Nigeria Ass. Comp. Sci.', quote: 'Kr8tive brings both technical skill and creativity to the team. From graphics to frontend development, he consistently delivers high-quality work.', stars: 5, img: 'https://res.cloudinary.com/dus5lztio/image/upload/q_auto/f_auto/v1774346972/WhatsApp_Image_2026-03-24_at_03.09.05_qyb7ur.png' },
+      { id: 't2', author: 'David Korede', role: 'CEO, Cosmic Fi', quote: 'Our DeFi dashboard went from confusing to conversion-ready. Kr8tive\'s attention to detail in the UX flows was outstanding. Launch day saw a 35% drop in bounce rate.', stars: 5, img: '' },
+      { id: 't3', author: 'Zara L.', role: 'Founder, Cyber NFT', quote: 'The NFT collection art direction was next level. Kr8tive understood the Web3 space deeply and delivered visuals that resonated with our community immediately. Mint day was sold out.', stars: 5, img: '' },
+    ];
+
+    const DEFAULT_EXPERIENCE = [
+      { id: 'e1', company: 'SOLIVEST MULTICOOP', role: 'Back End Developer', period: 'Aug 2026 – Present', type: 'Internship · Remote · Nigeria', desc: 'Building and maintaining server-side logic, APIs, and database integrations for the organization\'s digital platforms.' },
+      { id: 'e2', company: 'LASUED PRESS', role: 'SIWES Intern', period: 'Aug – Sep 2026', type: 'SIWES · On-site · Nigeria', desc: 'Completing Student Industrial Work Experience Scheme (SIWES) placement at LASUED Press.' },
+      { id: 'e3', company: 'NAITS, LASUED', role: 'Graphic Designer', period: 'Jul 2026 – Present', type: 'Volunteer · On-site · Nigeria', desc: 'Designing visual content, promotional materials, and digital assets for NAITS activities and events.' },
+      { id: 'e4', company: 'NACOS, LASUED', role: 'Graphic Designer & Web Developer', period: '2024 – 2026', type: 'On-site · Nigeria', desc: 'Designed visual assets, promotional materials, and department websites to improve online presence.' },
+      { id: 'e5', company: 'DIVINE CONCEPTZ INT\'L', role: 'Graphic Designer / Creative Designer', period: 'Oct 2022 – Jan 2026', type: 'On-site / Hybrid', desc: 'Created digital designs, branding materials, and visual content across diverse client projects.' },
+      { id: 'e6', company: 'JOFA DIGITAL CONCEPTZ', role: 'Graphic Designer / Visual Designer', period: '2016 – 2019', type: 'On-site · Nigeria', desc: 'Designed creative marketing materials, social media graphics, print posters, and brand identities.' }
+    ];
+
+    let state = { subscribers: [], messages: [] };
+
+    async function loadState() {
+      const saved = localStorage.getItem('kr8admin_state');
+      if (saved) {
+        try { state = JSON.parse(saved); } catch { state = {}; }
+      }
+      if (!state.services) state.services = JSON.parse(JSON.stringify(DEFAULT_SERVICES));
+      if (!state.projects) state.projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+      if (!state.skills) state.skills = JSON.parse(JSON.stringify(DEFAULT_SKILLS));
+      if (!state.testimonials) state.testimonials = JSON.parse(JSON.stringify(DEFAULT_TESTIMONIALS));
+      if (!state.experience) state.experience = JSON.parse(JSON.stringify(DEFAULT_EXPERIENCE));
+      if (!state.subscribers) state.subscribers = [];
+      if (!state.messages) state.messages = [];
+      if (!state.hero) state.hero = {
+        name: 'Johnson Ezekiel', pageTitle: 'Johnson Ezekiel — Full Stack Developer & Graphic Designer',
+        tagline: 'Building Modern Digital Experiences.',
+        subtext: "I'm Johnson Ezekiel (Kr8tive),  A passionate Full Stack Developer, Graphic Designer, and AI Tools Explorer. I combine backend integration, frontend development, database management, and visual design to build high-impact digital products.",
+        yrs: 5, cta: 'View My CV', available: true,
+        img: 'https://res.cloudinary.com/dus5lztio/image/upload/q_auto/f_auto/v1774444381/WhatsApp_Image_2026-03-23_at_08.13.20_1_dsr4ez.jpg'
+      };
+      if (!state.contact) state.contact = {
+        email: 'kr8tivejohnson@gmail.com', phone: '+2349115190832',
+        location: 'Remote - Worldwide', formspree: 'https://formspree.io/f/xvzvddlv',
+        twitter: 'https://x.com/Kr8tiveJ', github: 'https://github.com/Kr8tiveJohnson',
+        telegram: 'https://t.me/kr8tivejohnson', pinterest: 'https://pin.it/73kEWJt2F'
+      };
+
+      // Attempt to sync from backend MongoDB Atlas server if running
+      try {
+        const res = await fetch('/api/admin/data');
+        if (res.ok) {
+          const apiData = await res.json();
+          if (apiData.success && apiData.data) {
+            const d = apiData.data;
+            if (d.hero) state.hero = d.hero;
+            if (d.contact) state.contact = d.contact;
+            if (d.services && d.services.length) state.services = d.services;
+            if (d.projects && d.projects.length) state.projects = d.projects;
+            if (d.skills && d.skills.length) state.skills = d.skills;
+            if (d.testimonials && d.testimonials.length) state.testimonials = d.testimonials;
+            if (d.subscribers) state.subscribers = d.subscribers;
+            if (d.messages) state.messages = d.messages;
+            localStorage.setItem('kr8admin_state', JSON.stringify(state));
+          }
+        }
+      } catch (err) {
+        console.log('Running in local browser mode or API server offline.');
+      }
+    }
+
+    async function persistState() {
+      localStorage.setItem('kr8admin_state', JSON.stringify(state));
+      try {
+        await fetch('/api/admin/save-all', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        });
+      } catch (e) { }
+    }
+
+    // ─────────────────────────
+    //  INIT
+    // ─────────────────────────
+    let availOn = true;
+
+    async function initApp() {
+      await loadState();
+      renderServices();
+      renderProjects();
+      renderSkills();
+      renderTestimonials();
+      renderExperience();
+      renderSubscribers();
+      renderMessages();
+      loadHeroFields();
+      loadContactFields();
+      updateStats();
+    }
+
+    function renderExperience() {
+      const container = document.getElementById('experience-list');
+      const countEl = document.getElementById('experience-count');
+      const list = state.experience || [];
+      if (countEl) countEl.textContent = list.length;
+
+      if (!list.length) {
+        container.innerHTML = '<p style="font-size:0.85rem; color:var(--muted); padding:1rem 0;">No experience entries yet. Click "+ Add Experience" above.</p>';
+        return;
+      }
+
+      container.innerHTML = list.map((item, idx) => `
+    <div class="service-item" id="exp-item-${idx}">
+      <div class="service-item-header">
+        <div class="service-item-title">
+          <span>💼</span>
+          <span style="font-weight:700;">${escHtml(item.company || 'Organization')}</span>
+          <span style="font-size:0.75rem; color:var(--subtle);">(${escHtml(item.role || 'Role')})</span>
+        </div>
+        <div class="item-actions">
+          <button class="btn-icon delete" onclick="deleteExperience(${idx})" title="Delete role">🗑️</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Company / Organization</label>
+          <input type="text" value="${escHtml(item.company || '')}" oninput="state.experience[${idx}].company = this.value; persistState();" placeholder="e.g. SOLIVEST MULTICOOP" />
+        </div>
+        <div class="field">
+          <label>Job Title / Role</label>
+          <input type="text" value="${escHtml(item.role || '')}" oninput="state.experience[${idx}].role = this.value; persistState();" placeholder="e.g. Back End Developer" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Date Period</label>
+          <input type="text" value="${escHtml(item.period || '')}" oninput="state.experience[${idx}].period = this.value; persistState();" placeholder="e.g. Aug 2026 – Present" />
+        </div>
+        <div class="field">
+          <label>Type & Location</label>
+          <input type="text" value="${escHtml(item.type || '')}" oninput="state.experience[${idx}].type = this.value; persistState();" placeholder="e.g. Internship · Remote · Nigeria" />
+        </div>
+      </div>
+      <div class="field" style="margin-top:0.75rem;">
+        <label>Description / Key Responsibilities</label>
+        <textarea oninput="state.experience[${idx}].desc = this.value; persistState();" placeholder="Describe your responsibilities and achievements...">${escHtml(item.desc || '')}</textarea>
+      </div>
+    </div>
+  `).join('');
+    }
+
+    function addExperience() {
+      if (!state.experience) state.experience = [];
+      state.experience.unshift({
+        id: 'exp_' + Date.now(),
+        company: 'New Organization',
+        role: 'Your Role / Title',
+        period: '2026 – Present',
+        type: 'On-site · Nigeria',
+        desc: 'Describe key achievements and responsibilities...'
+      });
+      persistState();
+      renderExperience();
+      toast('New experience entry added', 'success');
+    }
+
+    function deleteExperience(idx) {
+      if (confirm('Delete this experience entry?')) {
+        state.experience.splice(idx, 1);
+        persistState();
+        renderExperience();
+        toast('Experience entry deleted', 'info');
+      }
+    }
+
+    function renderSubscribers() {
+      const container = document.getElementById('subscribers-list-container');
+      const countEl = document.getElementById('subscribers-count');
+      const list = state.subscribers || [];
+      if (countEl) countEl.textContent = list.length;
+
+      if (!list.length) {
+        container.innerHTML = '<p style="font-size:0.85rem; color:var(--muted); padding:1rem 0;">No newsletter subscribers yet.</p>';
+        return;
+      }
+
+      const rows = list.map((sub, idx) => `
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem 0; border-bottom:1px solid var(--border);">
+      <div>
+        <div style="font-weight:600; font-size:0.9rem;">${escHtml(sub.name || 'Anonymous Subscriber')}</div>
+        <div style="font-size:0.8rem; color:var(--subtle);">${escHtml(sub.email)}</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.75rem;">
+        <span style="font-size:0.7rem; color:var(--muted);">${sub.subscribedAt ? new Date(sub.subscribedAt).toLocaleDateString() : 'Recent'}</span>
+        <button onclick="deleteSubscriber('${sub._id || idx}')" style="background:var(--red-dim); color:var(--red); border:none; padding:0.25rem 0.5rem; border-radius:0.375rem; cursor:pointer; font-size:0.75rem;">Delete</button>
+      </div>
+    </div>
+  `).join('');
+
+      container.innerHTML = rows;
+    }
+
+    async function deleteSubscriber(idOrIdx) {
+      if (typeof idOrIdx === 'string' && idOrIdx.length > 10) {
+        try { await fetch('/api/admin/subscribers/' + idOrIdx, { method: 'DELETE' }); } catch (e) { }
+        state.subscribers = state.subscribers.filter(s => s._id !== idOrIdx);
+      } else {
+        state.subscribers.splice(Number(idOrIdx), 1);
+      }
+      persistState();
+      renderSubscribers();
+      toast('Subscriber removed', 'success');
+    }
+
+    function renderMessages() {
+      const container = document.getElementById('messages-list-container');
+      const countEl = document.getElementById('messages-count');
+      const list = state.messages || [];
+      if (countEl) countEl.textContent = list.length;
+
+      if (!list.length) {
+        container.innerHTML = '<p style="font-size:0.85rem; color:var(--muted); padding:1rem 0;">No contact form messages yet.</p>';
+        return;
+      }
+
+      const rows = list.map((msg, idx) => `
+    <div style="background:var(--surface2); border:1px solid var(--border); border-radius:0.75rem; padding:1rem; margin-bottom:0.75rem;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.5rem;">
+        <div>
+          <div style="font-weight:700; font-size:0.95rem;">${escHtml(msg.name)} <span style="font-weight:400; font-size:0.8rem; color:var(--muted);">&lt;${escHtml(msg.email)}&gt;</span></div>
+          <div style="font-size:0.75rem; color:var(--blue); font-weight:600; margin-top:0.2rem;">${escHtml(msg.subject || 'No Subject')} ${msg.budget ? '• Budget: ' + escHtml(msg.budget) : ''}</div>
+        </div>
+        <button onclick="deleteMessage('${msg._id || idx}')" style="background:var(--red-dim); color:var(--red); border:none; padding:0.3rem 0.6rem; border-radius:0.375rem; cursor:pointer; font-size:0.75rem;">Delete</button>
+      </div>
+      <p style="font-size:0.85rem; color:var(--text); line-height:1.5; white-space:pre-wrap;">${escHtml(msg.message)}</p>
+      <div style="font-size:0.7rem; color:var(--muted); margin-top:0.5rem; text-align:right;">${msg.receivedAt ? new Date(msg.receivedAt).toLocaleString() : 'Recent'}</div>
+    </div>
+  `).join('');
+
+      container.innerHTML = rows;
+    }
+
+    async function deleteMessage(idOrIdx) {
+      if (typeof idOrIdx === 'string' && idOrIdx.length > 10) {
+        try { await fetch('/api/admin/messages/' + idOrIdx, { method: 'DELETE' }); } catch (e) { }
+        state.messages = state.messages.filter(m => m._id !== idOrIdx);
+      } else {
+        state.messages.splice(Number(idOrIdx), 1);
+      }
+      persistState();
+      renderMessages();
+      toast('Message deleted', 'success');
+    }
+
+    // ─────────────────────────
+    //  NAV
+    // ─────────────────────────
+    const panelTitles = {
+      dashboard: 'Dashboard', hero: 'Hero Section',
+      services: 'Services', projects: 'Portfolio Projects',
+      skills: 'Skills & Proficiency', testimonials: 'Client Testimonials',
+      experience: 'Work Experience',
+      contact: 'Contact Information', subscribers: 'Newsletter Subscribers',
+      messages: 'Contact Form Messages', export: 'Export HTML'
+    };
+
+    function showPanel(name) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('panel-' + name).classList.add('active');
+      document.getElementById('panel-title').textContent = panelTitles[name] || name;
+      document.querySelectorAll('.nav-item').forEach(n => {
+        if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + name + "'"))
+          n.classList.add('active');
+      });
+      window.scrollTo(0, 0);
+    }
+
+    // ─────────────────────────
+    //  HERO
+    // ─────────────────────────
+    function loadHeroFields() {
+      const h = state.hero;
+      document.getElementById('hero-name').value = h.name;
+      document.getElementById('hero-page-title').value = h.pageTitle;
+      document.getElementById('hero-tagline').value = h.tagline;
+      document.getElementById('hero-subtext').value = h.subtext;
+      document.getElementById('hero-yrs').value = h.yrs;
+      document.getElementById('hero-cta').value = h.cta;
+      document.getElementById('hero-img-url').value = h.img;
+      availOn = h.available;
+      updateAvailToggle();
+    }
+
+    function updateAvailToggle() {
+      document.getElementById('avail-switch').className = 'toggle-switch' + (availOn ? ' on' : '');
+      document.getElementById('avail-label').textContent = availOn ? 'Available for Work' : 'Not Available';
+      document.getElementById('avail-label').style.color = availOn ? 'var(--green)' : 'var(--muted)';
+    }
+
+    function toggleAvail() {
+      availOn = !availOn;
+      updateAvailToggle();
+    }
+
+    function previewImg(input, previewId) {
+      const img = document.getElementById(previewId);
+      if (img) { img.src = input.value; }
+    }
+
+    // On load preview
+    window.addEventListener('load', () => {
+      const el = document.getElementById('hero-img-url');
+      if (el && el.value) previewImg(el, 'hero-img-preview');
+    });
+
+    // ─────────────────────────
+    //  SERVICES
+    // ─────────────────────────
+    function renderServices() {
+      const list = document.getElementById('services-list');
+      list.innerHTML = '';
+      state.services.forEach((s, i) => {
+        const div = document.createElement('div');
+        div.className = 'service-item';
+        div.innerHTML = `
+      <div class="service-item-header">
+        <div class="service-item-title">
+          <span class="drag-handle">⠿</span>
+          <span class="emoji-pick" title="Click to change">${s.icon}</span>
+          <span>${s.title || 'Untitled Service'}</span>
+        </div>
+        <div class="item-actions">
+          <button class="btn-icon toggle-collapse" onclick="toggleItem(this,'sc-${s.id}')">▼</button>
+          <button class="btn-icon delete" onclick="deleteService('${s.id}')">🗑</button>
+        </div>
+      </div>
+      <div class="collapsible-body open" id="sc-${s.id}">
+        <div class="form-row">
+          <div class="field">
+            <label>Service Title</label>
+            <input type="text" value="${escHtml(s.title)}" oninput="updateService('${s.id}','title',this.value)" />
+          </div>
+          <div class="field">
+            <label>Icon (Emoji)</label>
+            <input type="text" value="${s.icon}" maxlength="4" oninput="updateService('${s.id}','icon',this.value)" />
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="field">
+            <label>Description</label>
+            <textarea oninput="updateService('${s.id}','desc',this.value)">${escHtml(s.desc)}</textarea>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Accent Color</label>
+            <select onchange="updateService('${s.id}','accent',this.value)">
+              <option value="blue" ${s.accent === 'blue' ? 'selected' : ''}>Blue</option>
+              <option value="red" ${s.accent === 'red' ? 'selected' : ''}>Red/Accent</option>
+              <option value="cyan" ${s.accent === 'cyan' ? 'selected' : ''}>Cyan</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Preview</label>
+            <div style="padding:0.5rem 0.875rem; background:var(--blue-dim); border:1px solid var(--border); border-radius:0.5rem; font-size:0.8rem; color:var(--blue);">${s.icon} ${s.title}</div>
+          </div>
+        </div>
+      </div>
+    `;
+        list.appendChild(div);
+      });
+      document.getElementById('services-count').textContent = state.services.length;
+      document.getElementById('stat-services').textContent = state.services.length;
+    }
+
+    function updateService(id, key, val) {
+      const s = state.services.find(x => x.id === id);
+      if (s) s[key] = val;
+    }
+
+    function deleteService(id) {
+      if (!confirm('Delete this service?')) return;
+      state.services = state.services.filter(x => x.id !== id);
+      renderServices();
+      toast('Service deleted', 'success');
+    }
+
+    function addService() {
+      const id = 's' + Date.now();
+      state.services.push({ id, icon: '✨', title: 'New Service', desc: 'Describe this service here.', accent: 'blue' });
+      renderServices();
+      toast('New service added', 'success');
+    }
+
+    // ─────────────────────────
+    //  PROJECTS
+    // ─────────────────────────
+    const CATEGORIES = ['Graphic Design', 'web3', 'frontend'];
+    const CAT_LABELS = { 'Graphic Design': 'Graphic Design', web3: 'Web3', frontend: 'Frontend' };
+
+    function renderProjects() {
+      const list = document.getElementById('projects-list');
+      list.innerHTML = '';
+      state.projects.forEach((p, i) => {
+        const div = document.createElement('div');
+        div.className = 'project-item';
+        const catColor = p.category === 'web3' ? 'tag-red' : p.category === 'frontend' ? 'tag-blue' : 'tag-yellow';
+        div.innerHTML = `
+      <div class="project-item-inner">
+        <img class="project-thumb" src="${escHtml(p.img)}" alt="${escHtml(p.title)}" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'80\\' height=\\'60\\' viewBox=\\'0 0 80 60\\'%3E%3Crect fill=\\'%230d1520\\' width=\\'80\\' height=\\'60\\'/%3E%3Ctext x=\\'40\\' y=\\'35\\' text-anchor=\\'middle\\' fill=\\'%2364748b\\' font-size=\\'20\\'%3E🖼️%3C/text%3E%3C/svg%3E'" />
+        <div class="project-item-body">
+          <div class="project-item-name">${escHtml(p.title)}</div>
+          <div class="project-item-meta">${escHtml(p.desc)} &nbsp; <span class="tag ${catColor}">${CAT_LABELS[p.category] || p.category}</span></div>
+        </div>
+        <div class="item-actions">
+          <button class="btn-icon toggle-collapse" onclick="toggleItem(this,'pc-${p.id}')">▼</button>
+          <button class="btn-icon delete" onclick="deleteProject('${p.id}')">🗑</button>
+        </div>
+      </div>
+      <div class="collapsible-body" id="pc-${p.id}" style="padding:0 1.25rem 1.25rem;">
+        <div class="form-row">
+          <div class="field">
+            <label>Project Title</label>
+            <input type="text" value="${escHtml(p.title)}" oninput="updateProject('${p.id}','title',this.value)" />
+          </div>
+          <div class="field">
+            <label>Category</label>
+            <select onchange="updateProject('${p.id}','category',this.value)">
+              ${CATEGORIES.map(c => `<option value="${c}" ${p.category === c ? 'selected' : ''}>${CAT_LABELS[c] || c}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="field">
+            <label>Short Description</label>
+            <input type="text" value="${escHtml(p.desc)}" oninput="updateProject('${p.id}','desc',this.value)" />
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="field img-preview-wrap">
+            <label>Image URL (Cloudinary CDN recommended)</label>
+            <input type="url" value="${escHtml(p.img)}" oninput="updateProject('${p.id}','img',this.value); document.getElementById('prev-${p.id}').src=this.value" />
+            <img id="prev-${p.id}" class="img-preview-thumb loaded" src="${escHtml(p.img)}" alt="preview" onerror="this.classList.remove('loaded')" onload="this.classList.add('loaded')" />
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="field">
+            <label>Project Link (optional — leave blank for lightbox only)</label>
+            <input type="url" value="${escHtml(p.link || '')}" placeholder="https://your-project.vercel.app" oninput="updateProject('${p.id}','link',this.value)" />
+          </div>
+        </div>
+      </div>
+    `;
+        list.appendChild(div);
+      });
+      document.getElementById('projects-count').textContent = state.projects.length;
+      document.getElementById('stat-projects').textContent = state.projects.length;
+    }
+
+    function updateProject(id, key, val) {
+      const p = state.projects.find(x => x.id === id);
+      if (p) p[key] = val;
+    }
+
+    function deleteProject(id) {
+      if (!confirm('Delete this project?')) return;
+      state.projects = state.projects.filter(x => x.id !== id);
+      renderProjects();
+      toast('Project deleted', 'success');
+    }
+
+    function addProject() {
+      const id = 'p' + Date.now();
+      state.projects.push({ id, title: 'New Project', desc: 'Project description', img: '', category: 'Graphic Design', link: '' });
+      renderProjects();
+      toast('New project added', 'success');
+    }
+
+    // ─────────────────────────
+    //  SKILLS
+    // ─────────────────────────
+    function renderSkills() {
+      const list = document.getElementById('skills-list');
+      list.innerHTML = '';
+      state.skills.forEach(s => {
+        const row = document.createElement('div');
+        row.className = 'skill-edit-row';
+        row.innerHTML = `
+      <div class="field skill-edit-name">
+        <input type="text" value="${escHtml(s.name)}" oninput="updateSkill('${s.id}','name',this.value)" style="margin:0;" />
+      </div>
+      <input type="range" class="skill-edit-range" min="10" max="100" value="${s.pct}" oninput="updateSkill('${s.id}','pct',parseInt(this.value)); document.getElementById('spct-${s.id}').textContent=this.value+'%'" />
+      <div class="field skill-edit-pct">
+        <input type="number" id="spct-${s.id}" value="${s.pct}" min="10" max="100" style="text-align:center;" oninput="updateSkill('${s.id}','pct',parseInt(this.value))" />
+      </div>
+      <button class="btn-icon delete" onclick="deleteSkill('${s.id}')">🗑</button>
+    `;
+        list.appendChild(row);
+      });
+      document.getElementById('stat-skills').textContent = state.skills.length;
+    }
+
+    function updateSkill(id, key, val) {
+      const s = state.skills.find(x => x.id === id);
+      if (s) s[key] = val;
+    }
+
+    function deleteSkill(id) {
+      state.skills = state.skills.filter(x => x.id !== id);
+      renderSkills();
+    }
+
+    function addSkill() {
+      const id = 'sk' + Date.now();
+      state.skills.push({ id, name: 'New Skill', pct: 80 });
+      renderSkills();
+    }
+
+    // ─────────────────────────
+    //  TESTIMONIALS
+    // ─────────────────────────
+    function renderTestimonials() {
+      const list = document.getElementById('testimonials-list');
+      list.innerHTML = '';
+      state.testimonials.forEach(t => {
+        const div = document.createElement('div');
+        div.className = 'testimonial-item';
+        div.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.875rem;">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <div class="stars">${'★'.repeat(t.stars)}${'☆'.repeat(5 - t.stars)}</div>
+          <span style="font-size:0.85rem; font-weight:600; color:var(--text);">${escHtml(t.author)}</span>
+          <span style="font-size:0.75rem; color:var(--muted);">— ${escHtml(t.role)}</span>
+        </div>
+        <div class="item-actions">
+          <button class="btn-icon toggle-collapse" onclick="toggleItem(this,'tc-${t.id}')">▼</button>
+          <button class="btn-icon delete" onclick="deleteTestimonial('${t.id}')">🗑</button>
+        </div>
+      </div>
+      <div class="collapsible-body" id="tc-${t.id}">
+        <div class="form-row">
+          <div class="field"><label>Client Name</label><input type="text" value="${escHtml(t.author)}" oninput="updateTestimonial('${t.id}','author',this.value)" /></div>
+          <div class="field"><label>Role / Company</label><input type="text" value="${escHtml(t.role)}" oninput="updateTestimonial('${t.id}','role',this.value)" /></div>
+        </div>
+        <div class="form-row single">
+          <div class="field"><label>Review Text</label><textarea oninput="updateTestimonial('${t.id}','quote',this.value)">${escHtml(t.quote)}</textarea></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Stars (1–5)</label><input type="number" min="1" max="5" value="${t.stars}" oninput="updateTestimonial('${t.id}','stars',parseInt(this.value)||5)" /></div>
+          <div class="field"><label>Avatar Image URL (optional)</label><input type="url" value="${escHtml(t.img || '')}" oninput="updateTestimonial('${t.id}','img',this.value)" /></div>
+        </div>
+      </div>
+    `;
+        list.appendChild(div);
+      });
+      document.getElementById('testimonials-count').textContent = state.testimonials.length;
+      document.getElementById('stat-testimonials').textContent = state.testimonials.length;
+    }
+
+    function updateTestimonial(id, key, val) {
+      const t = state.testimonials.find(x => x.id === id);
+      if (t) t[key] = val;
+    }
+
+    function deleteTestimonial(id) {
+      if (!confirm('Delete this testimonial?')) return;
+      state.testimonials = state.testimonials.filter(x => x.id !== id);
+      renderTestimonials();
+    }
+
+    function addTestimonial() {
+      const id = 't' + Date.now();
+      state.testimonials.push({ id, author: 'Client Name', role: 'Role, Company', quote: 'Their work was exceptional.', stars: 5, img: '' });
+      renderTestimonials();
+      toast('New testimonial added', 'success');
+    }
+
+    // ─────────────────────────
+    //  CONTACT
+    // ─────────────────────────
+    function loadContactFields() {
+      const c = state.contact;
+      document.getElementById('contact-email').value = c.email;
+      document.getElementById('contact-phone').value = c.phone;
+      document.getElementById('contact-location').value = c.location;
+      document.getElementById('contact-formspree').value = c.formspree;
+      document.getElementById('social-twitter').value = c.twitter;
+      document.getElementById('social-github').value = c.github;
+      document.getElementById('social-telegram').value = c.telegram;
+      document.getElementById('social-pinterest').value = c.pinterest;
+    }
+
+    function collectContactFields() {
+      state.contact = {
+        email: document.getElementById('contact-email').value,
+        phone: document.getElementById('contact-phone').value,
+        location: document.getElementById('contact-location').value,
+        formspree: document.getElementById('contact-formspree').value,
+        twitter: document.getElementById('social-twitter').value,
+        github: document.getElementById('social-github').value,
+        telegram: document.getElementById('social-telegram').value,
+        pinterest: document.getElementById('social-pinterest').value,
+      };
+    }
+
+    function collectHeroFields() {
+      state.hero = {
+        name: document.getElementById('hero-name').value,
+        pageTitle: document.getElementById('hero-page-title').value,
+        tagline: document.getElementById('hero-tagline').value,
+        subtext: document.getElementById('hero-subtext').value,
+        yrs: document.getElementById('hero-yrs').value,
+        cta: document.getElementById('hero-cta').value,
+        available: availOn,
+        img: document.getElementById('hero-img-url').value,
+      };
+    }
+
+    // ─────────────────────────
+    //  COLLAPSIBLE
+    // ─────────────────────────
+    function toggleItem(btn, id) {
+      const body = document.getElementById(id);
+      if (!body) return;
+      const open = body.classList.toggle('open');
+      btn.textContent = open ? '▲' : '▼';
+    }
+
+    // ─────────────────────────
+    //  SAVE ALL
+    // ─────────────────────────
+    function saveAll() {
+      collectHeroFields();
+      collectContactFields();
+      persistState();
+      updateStats();
+      toast('All changes saved ✓', 'success');
+    }
+
+    function updateStats() {
+      document.getElementById('stat-services').textContent = state.services.length;
+      document.getElementById('stat-projects').textContent = state.projects.length;
+      document.getElementById('stat-testimonials').textContent = state.testimonials.length;
+      document.getElementById('stat-skills').textContent = state.skills.length;
+      document.getElementById('services-count').textContent = state.services.length;
+      document.getElementById('projects-count').textContent = state.projects.length;
+      document.getElementById('testimonials-count').textContent = state.testimonials.length;
+      const subCount = document.getElementById('subscribers-count');
+      if (subCount) subCount.textContent = (state.subscribers || []).length;
+      const msgCount = document.getElementById('messages-count');
+      if (msgCount) msgCount.textContent = (state.messages || []).length;
+    }
+
+    // ─────────────────────────
+    //  EXPORT HTML
+    // ─────────────────────────
+    function exportSection(type) {
+      saveAll();
+      let html = '';
+      if (type === 'services') html = generateServicesHTML();
+      if (type === 'projects') html = generateProjectsHTML();
+      const out = document.getElementById('export-output');
+      out.style.display = 'block';
+      out.textContent = html;
+      navigator.clipboard.writeText(html).then(() => toast('Copied to clipboard!', 'success')).catch(() => toast('Select text above to copy', 'error'));
+    }
+
+    function generateServicesHTML() {
+      const accentMap = { blue: 'rgba(0,123,255,0.12)', red: 'rgba(230,57,70,0.12)', cyan: 'rgba(0,212,255,0.1)' };
+      const cards = state.services.map(s => `
+      <!-- ${s.title} -->
+      <div class="service-card glass reveal">
+        <div class="service-icon" style="background:${accentMap[s.accent] || accentMap.blue};">${s.icon}</div>
+        <h3 class="text-lg font-bold mb-2" style="color:#e2e8f0;">${s.title}</h3>
+        <p class="text-sm leading-relaxed" style="color:#64748b;">${s.desc}</p>
+        <div class="mt-5 flex items-center gap-2 text-sm font-semibold" style="color:#007bff;">
+          Learn more
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+      </div>`).join('\n');
+
+      return `<!-- ============================
+     SERVICES — Generated by Kr8tive Admin
+============================= -->
+<section id="services" class="py-24">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16 reveal">
+      <span class="section-label">What I Do</span>
+      <h2 class="text-4xl md:text-5xl font-black mb-4" style="letter-spacing:-0.02em; color:#e2e8f0;">
+        Services I <span class="gradient-text">Offer</span>
+      </h2>
+      <p class="max-w-xl mx-auto text-base" style="color:#64748b;">
+        From zero to launch — I bring your digital vision to life with precision, creativity, and strategy.
+      </p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+${cards}
+    </div>
+  </div>
+</section>`;
+    }
+
+    function generateProjectsHTML() {
+      const tagMap = { 'Graphic Design': 'tag-blue', web3: 'tag-red', frontend: 'tag-blue' };
+      const cards = state.projects.map(p => {
+        const tag = tagMap[p.category] || 'tag-blue';
+        const catLabel = CAT_LABELS[p.category] || p.category;
+        const wrapper = p.link
+          ? `<a href="${p.link}" target="_blank" class="project-card glass reveal block" data-category="${p.category}" data-title="${p.title}">`
+          : `<div class="project-card glass reveal" data-category="${p.category}" data-title="${p.title}">`;
+        const wrapperClose = p.link ? '</a>' : '</div>';
+        return `
+      ${wrapper}
+        <img src="${p.img}" alt="${p.title}" class="w-full h-56 object-cover" />
+        <div class="project-overlay">
+          <span class="tag ${tag} mb-2">${catLabel}</span>
+          <h3 class="font-bold text-base text-white">${p.title}</h3>
+          <p class="text-xs mt-1" style="color:#94a3b8;">${p.desc}</p>
+          <div class="flex items-center gap-2 mt-3 text-xs font-semibold" style="color:#007bff;">
+            View Project
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </div>
+        </div>
+      ${wrapperClose}`;
+      }).join('\n');
+
+      return `<!-- ============================
+     PROJECTS — Generated by Kr8tive Admin
+============================= -->
+<section id="projects" class="py-24">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-12 reveal">
+      <span class="section-label">Portfolio</span>
+      <h2 class="text-4xl md:text-5xl font-black mb-4" style="letter-spacing:-0.02em; color:#e2e8f0;">
+        Selected <span class="gradient-text">Work</span>
+      </h2>
+    </div>
+    <div class="flex flex-wrap gap-3 justify-center mb-10 reveal">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="Graphic Design">Graphic Design</button>
+      <button class="filter-btn" data-filter="web3">Web3</button>
+      <button class="filter-btn" data-filter="frontend">Frontend</button>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="projects-grid">
+${cards}
+    </div>
+  </div>
+</section>`;
+    }
+
+    function downloadFullHTML() {
+      saveAll();
+      const servicesHTML = generateServicesHTML();
+      const projectsHTML = generateProjectsHTML();
+
+      const blob = new Blob([`<!-- Kr8tive Admin Export — Paste services and projects sections into your index.html -->
+
+${servicesHTML}
+
+
+${projectsHTML}
+`], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'kr8tive-sections-export.html';
+      a.click();
+      toast('HTML downloaded!', 'success');
+    }
+
+    // ─────────────────────────
+    //  UTILS
+    // ─────────────────────────
+    function escHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    let toastTimer;
+    function toast(msg, type = 'success') {
+      const el = document.getElementById('toast');
+      const dot = el.querySelector('.toast-dot');
+      document.getElementById('toast-msg').textContent = msg;
+      el.className = 'show ' + type;
+      dot.style.background = type === 'success' ? 'var(--green)' : 'var(--red)';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+  </script>
+</body>
+
+</html>
