@@ -189,6 +189,7 @@ html.dark .skill-fill {
 
 /* 14. MOBILE MENU */
 #mobile-menu {
+  display: none;
   max-height: 0;
   overflow: hidden;
   opacity: 0;
@@ -197,6 +198,7 @@ html.dark .skill-fill {
   transition: max-height 0.38s cubic-bezier(0.16,1,0.3,1), opacity 0.26s ease, transform 0.3s cubic-bezier(0.16,1,0.3,1);
 }
 #mobile-menu.open {
+  display: block;
   max-height: 500px;
   opacity: 1;
   transform: translateY(0);
