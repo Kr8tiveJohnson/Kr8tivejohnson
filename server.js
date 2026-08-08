@@ -142,26 +142,46 @@ app.post('/api/admin/save-all', async (req, res) => {
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
-// ──────────────────────────────────────────
-// MONGODB CONNECT & START SERVER
-// ──────────────────────────────────────────
-if (MONGODB_URI && !MONGODB_URI.includes('YOUR_USER')) {
-  mongoose.connect(MONGODB_URI)
-    .then(() => {
-      console.log('✅ Connected to MongoDB Atlas successfully!');
-      app.listen(PORT, () => {
-        console.log(`🚀 Server running at http://localhost:${PORT}`);
-      });
-    })
-    .catch((err) => {
+// Mongoose Connection Helper for Serverless & Local
+let isConnected = false;
+async function connectDB(req, res, next) {
+  if (isConnected || mongoose.connection.readyState >= 1) {
+    return next ? next() : Promise.resolve();
+  }
+  if (MONGODB_URI) {
+    try {
+      await mongoose.connect(MONGODB_URI);
+      isConnected = true;
+      console.log('✅ Connected to MongoDB Atlas');
+    } catch (err) {
       console.error('❌ MongoDB Connection Error:', err.message);
-      app.listen(PORT, () => {
-        console.log(`🚀 Server running on http://localhost:${PORT} (offline mode - MongoDB URI needed)`);
-      });
-    });
-} else {
-  app.listen(PORT, () => {
-    console.log(`🚀 Server running on http://localhost:${PORT}`);
-    console.log(`💡 Note: Update MONGODB_URI in your .env file to connect to MongoDB Atlas.`);
-  });
+    }
+  }
+  if (next) next();
 }
+
+app.use(connectDB);
+
+if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+  if (MONGODB_URI) {
+    mongoose.connect(MONGODB_URI)
+      .then(() => {
+        console.log('✅ Connected to MongoDB Atlas successfully!');
+        app.listen(PORT, () => {
+          console.log(`🚀 Server running at http://localhost:${PORT}`);
+        });
+      })
+      .catch((err) => {
+        console.error('❌ MongoDB Connection Error:', err.message);
+        app.listen(PORT, () => {
+          console.log(`🚀 Server running on http://localhost:${PORT}`);
+        });
+      });
+  } else {
+    app.listen(PORT, () => {
+      console.log(`🚀 Server running on http://localhost:${PORT}`);
+    });
+  }
+}
+
+module.exports = app;
