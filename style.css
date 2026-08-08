@@ -202,6 +202,12 @@ html.dark .skill-fill {
   transform: translateY(0);
   pointer-events: auto;
 }
+/* Hide mobile menu entirely on desktop */
+@media (min-width: 768px) {
+  #mobile-menu {
+    display: none !important;
+  }
+}
 
 /* 15. LIGHTBOX */
 #lightbox {
