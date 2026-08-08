@@ -1,4 +1,9 @@
-/* Custom Portfolio CSS Styles */
+/* =========================================
+   PORTFOLIO — GLOBAL CSS
+   Kr8tive Johnson Portfolio
+   ========================================= */
+
+/* 1. DESIGN TOKENS */
 :root {
   --bg-light: #ffffff;
   --bg-dark: #09090b;
@@ -6,66 +11,94 @@
   --border-dark: rgba(255, 255, 255, 0.08);
 }
 
-/* Base Theme Transitions */
+/* 2. BOX-SIZING & OVERFLOW PREVENTION */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+body {
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* 3. NOISE GRAIN OVERLAY */
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+html.dark .noise-overlay {
+  opacity: 0.2;
+}
+
+/* 4. THEME TRANSITION */
 .theme-transition {
   transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, fill 0.3s ease, stroke 0.3s ease;
 }
 
-/* Custom Grid Background */
+/* 5. GRID BACKGROUND */
 .grid-bg {
   background-size: 32px 32px;
   background-image: 
-    linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+    linear-gradient(to right, rgba(0,0,0,0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0,0,0,0.03) 1px, transparent 1px);
 }
 html.dark .grid-bg {
   background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
 }
 
-/* Glassmorphism Navigation */
+/* 6. GLASSMORPHISM NAVBAR */
 .glass-navbar {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--border-light);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.04);
 }
 html.dark .glass-navbar {
-  background: rgba(9, 9, 11, 0.75);
+  background: rgba(9, 9, 11, 0.8);
   border: 1px solid var(--border-dark);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.2);
 }
 
-/* Glass Cards */
+/* 7. GLASS CARDS */
 .glass-card {
-  background: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.65);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   border: 1px solid var(--border-light);
+  transition: transform 0.35s cubic-bezier(0.16,1,0.3,1), box-shadow 0.35s ease, border-color 0.35s ease;
 }
 html.dark .glass-card {
-  background: rgba(18, 18, 22, 0.45);
+  background: rgba(18, 18, 22, 0.5);
   border: 1px solid var(--border-dark);
 }
 .glass-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(15, 15, 17, 0.15);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.06);
+  border-color: rgba(0,0,0,0.12);
 }
 html.dark .glass-card:hover {
-  border-color: rgba(255, 255, 255, 0.15);
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+  border-color: rgba(255,255,255,0.12);
 }
 
-/* Bento Grid Cards styling */
+/* 8. BENTO CARDS */
 .bento-card {
   position: relative;
   overflow: hidden;
   border-radius: 1.5rem;
 }
 
-/* High Contrast Monochrome text styling */
+/* 9. GRADIENT TEXT */
 .mono-gradient-text {
   background: linear-gradient(135deg, #000000 30%, #555555 100%);
   -webkit-background-clip: text;
@@ -79,31 +112,38 @@ html.dark .mono-gradient-text {
   color: transparent;
 }
 
-/* Project Cards */
+/* 10. PROJECT CARDS */
 .project-card {
   position: relative;
   border-radius: 1.25rem;
   overflow: hidden;
   cursor: pointer;
+  transition: transform 0.3s ease;
+}
+.project-card:hover {
+  transform: translateY(-3px);
 }
 .project-card img {
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.6s cubic-bezier(0.16,1,0.3,1);
+  display: block;
+  width: 100%;
 }
 .project-card:hover img {
   transform: scale(1.05);
 }
 .project-overlay {
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 60%, transparent 100%);
+  background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 60%, transparent 100%);
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.35s ease;
 }
 .project-card:hover .project-overlay {
   opacity: 1;
 }
 
-/* Filter buttons */
+/* 11. FILTER BUTTONS */
 .filter-btn {
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.25s ease;
+  cursor: pointer;
 }
 .filter-btn.active {
   background-color: #0f0f11;
@@ -114,60 +154,184 @@ html.dark .filter-btn.active {
   color: #09090b;
 }
 
-/* Skill track animations */
+/* 12. SKILL BARS */
 .skill-track {
   height: 6px;
-  background: rgba(15, 15, 17, 0.08);
+  background: rgba(15,15,17,0.08);
   border-radius: 99px;
   overflow: hidden;
+  width: 100%;
 }
 html.dark .skill-track {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255,255,255,0.08);
 }
 .skill-fill {
   height: 100%;
   width: 0;
   background: #0f0f11;
   border-radius: 99px;
-  transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: width 1.2s cubic-bezier(0.16,1,0.3,1);
 }
 html.dark .skill-fill {
   background: #ffffff;
 }
 
-/* Reveal scroll items */
+/* 13. REVEAL SCROLL ANIMATION */
 .reveal {
   opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(28px);
+  transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1);
 }
 .reveal.visible {
   opacity: 1;
   transform: translateY(0);
 }
 
-/* Pill Navigation Links */
-.pill-link {
-  transition: all 0.28s ease;
-}
-
-/* Mobile Menu Transitions */
+/* 14. MOBILE MENU */
 #mobile-menu {
   max-height: 0;
   overflow: hidden;
   opacity: 0;
-  transform: translateY(-10px);
+  transform: translateY(-8px);
   pointer-events: none;
-  transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: max-height 0.38s cubic-bezier(0.16,1,0.3,1), opacity 0.26s ease, transform 0.3s cubic-bezier(0.16,1,0.3,1);
 }
 #mobile-menu.open {
-  max-height: 450px;
+  max-height: 500px;
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
 }
+
+/* 15. LIGHTBOX */
+#lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  place-items: center;
+  padding: 1rem;
+}
+#lightbox.open {
+  display: grid;
+}
+#lightbox-inner {
+  background: #fff;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  max-width: 700px;
+  width: 100%;
+  transform: scale(0.92);
+  transition: transform 0.35s cubic-bezier(0.16,1,0.3,1);
+}
+html.dark #lightbox-inner {
+  background: #111;
+}
+#lightbox.open #lightbox-inner {
+  transform: scale(1);
+}
+
+/* 16. CV MODAL */
+#cv-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 998;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  place-items: center;
+  padding: 1rem;
+}
+#cv-modal.open {
+  display: grid;
+}
+#cv-modal-inner {
+  background: #fff;
+  border-radius: 2rem;
+  overflow: hidden;
+  width: 100%;
+  max-width: 820px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  transform: scale(0.93);
+  transition: transform 0.35s cubic-bezier(0.16,1,0.3,1);
+}
+html.dark #cv-modal-inner {
+  background: #09090b;
+}
+#cv-modal.open #cv-modal-inner {
+  transform: scale(1);
+}
+
+/* 17. BODY MOBILE MENU LOCK */
 @media (max-width: 767px) {
   body.mobile-menu-open {
     overflow: hidden;
   }
+}
+
+/* 18. PILL NAV LINKS */
+.pill-link {
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.pill-link.active {
+  background-color: rgba(15,15,17,0.06);
+}
+html.dark .pill-link.active {
+  background-color: rgba(255,255,255,0.06);
+}
+
+/* 19. HERO GLOW ORBS */
+.hero-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+  z-index: 0;
+}
+.hero-glow.one {
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle, rgba(0,0,0,0.05) 0%, transparent 70%);
+  top: -100px;
+  right: -80px;
+}
+.hero-glow.two {
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(0,0,0,0.04) 0%, transparent 70%);
+  bottom: 40px;
+  left: -60px;
+}
+html.dark .hero-glow.one {
+  background: radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 70%);
+}
+html.dark .hero-glow.two {
+  background: radial-gradient(circle, rgba(255,255,255,0.03) 0%, transparent 70%);
+}
+
+/* 20. RESPONSIVE: Prevent horizontal overflow on small screens */
+@media (max-width: 640px) {
+  .max-w-6xl,
+  .max-w-5xl,
+  .max-w-4xl,
+  .max-w-2xl,
+  .max-w-xl {
+    width: 100%;
+  }
+  #projects-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+}
+
+/* 21. SMOOTH IMAGE LOADING */
+img {
+  display: block;
+  max-width: 100%;
 }
